@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Chat with LLaMA 3</title>
+    <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold mb-4">💬 LLaMA 3 Chatbot</h1>
+
+    <form id="chat-form" class="mb-4">
+        <input type="text" id="message" name="message" placeholder="Ask me anything..." class="border p-2 w-2/3" required />
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 ml-2 rounded">Send</button>
+    </form>
+
+    <div id="bot-response" class="p-4 bg-white border rounded shadow"></div>
+
+    <script>
+        const form = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message');
+        const botResponse = document.getElementById('bot-response');
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            botResponse.textContent = "Waiting for response...";
+
+            const response = await fetch('/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({ message })
+            });
+
+            const data = await response.json();
+
+            botResponse.textContent = data.reply;
+            messageInput.value = '';
+            messageInput.focus();
+        });
+    </script>
+</body>
+</html>
